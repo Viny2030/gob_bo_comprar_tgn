@@ -99,8 +99,8 @@ MATRIZ_LICITACIONES = {
         "keywords_tipo": None,
         "peso": 2.5,
         # Topes en módulos; el valor del módulo se configura con MODULO_ARS
-        # (≈ $50.000 en 2026 según la actualización de abril; antes estaba fijo en
-        # $10M, un valor desactualizado).
+        # ($40.000, Dec. 666/2024; antes estaba fijo en $10M, un valor
+        # desactualizado).
         "umbrales_modulos": [1_000, 5_000],
         "tolerancia": 0.10,    # hasta 10% por debajo del tope
     },
@@ -117,7 +117,11 @@ MATRIZ_LICITACIONES = {
 # Nota: se retiró el indicador "Velocidad Adjudicación". Comparaba la fecha del
 # aviso consigo misma (el aviso de adjudicación ES la publicación), por lo que se
 # activaba en el 100% de las filas y sumaba 1,36 a todas.
-MODULO_ARS = float(os.getenv("MODULO_ARS", "50000"))
+# El modulo vale $40.000 desde el Dec. 666/2024 (art. 28 del Dec. 1030/2016). Hasta el
+# 2026-12-20 el valor por defecto era $50.000, sin norma que lo respaldara: en los datos
+# abiertos de COMPR.AR las compulsas por monto siguen cortando en $40 millones (ninguna
+# entre $40 y $50 millones de mayo a octubre de 2026). La variable MODULO_ARS lo cambia.
+MODULO_ARS = float(os.getenv("MODULO_ARS", "40000"))
 
 # Peso máximo posible (suma de todos los pesos) — para normalizar a 0–10
 _PESO_MAX_LICITACIONES = sum(v["peso"] for v in MATRIZ_LICITACIONES.values())

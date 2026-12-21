@@ -101,6 +101,14 @@ El grafo muestra de qué fuentes toma los datos el sitio, qué procesos los tran
 
 [Abrir el grafo de funcionamiento ↗](https://mapa.ecosistematransparencia.com.ar/funcionamiento?sitio=comprar)
 
+### 4.7 Grafo de información
+
+Además del grafo de funcionamiento, el sitio tiene un grafo de sus propios datos: la red **organismo ↔ rubro** de los avisos de licitación publicados en la sección tercera del Boletín Oficial. Cada círculo es un organismo (más grande cuantos más avisos), cada cuadrado es un rubro (coloreado por su familia: suministros, servicios, obras, locaciones) y una línea los une cuando el organismo publicó al menos dos avisos de ese rubro. Todos los nodos llevan su nombre; al hacer clic en uno se ve el detalle y los nodos con los que se une.
+
+Cuenta **avisos publicados**, no montos ni contratos adjudicados: un aviso dice que el organismo salió a comprar algo de ese rubro, no cuánto gastó ni si hubo competencia. Se descartan los dictámenes de evaluación y las ventas del Estado, que no son compras, y solo se dibujan los organismos con 20 avisos o más (el resto entra en los totales). Que un organismo concentre sus avisos en un rubro es un dato descriptivo, no una irregularidad. No incluye nombres de personas ni de proveedores y no entra en ningún puntaje de riesgo. Los nombres de organismos y rubros se muestran como los publica el Boletín Oficial.
+
+[Abrir el grafo de información ↗](https://comprar.ecosistematransparencia.com.ar/red)
+
 ## 5. Estructura de navegación
 
 - **Dashboard:** resumen del último reporte.
@@ -109,6 +117,7 @@ El grafo muestra de qué fuentes toma los datos el sitio, qué procesos los tran
 - **Documentación:** descripción del sistema y descargas.
 - **Manual:** este documento.
 - **Estado:** salud del sistema y días faltantes (Sección 13).
+- **Red organismo ↔ rubro:** grafo de información, en `/red` (Sección 4.7).
 - **API:** documentación interactiva (Swagger) en `/docs`.
 
 ## 6. Dashboard

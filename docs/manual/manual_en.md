@@ -101,6 +101,14 @@ The graph shows where the site gets its data, which processes transform it, wher
 
 [Open the workflow graph ↗](https://mapa.ecosistematransparencia.com.ar/funcionamiento?sitio=comprar&lang=en)
 
+### 4.7 Information graph
+
+Besides the workflow graph, the site has a graph of its own data: the **agency ↔ category** network of the tender notices published in the third section of the Official Gazette. Each circle is an agency (larger the more notices), each square is a category (coloured by its family: supplies, services, works, leases) and a line joins them when the agency published at least two notices in that category. Every node carries its name; click one to see its detail and the nodes it connects to.
+
+It counts **published notices**, not amounts or awarded contracts: a notice shows that the agency went out to buy something in that category, not how much it spent or whether there was competition. Evaluation opinions and state sales are dropped because they are not purchases, and only agencies with 20 or more notices are drawn (the rest are in the totals). An agency concentrating its notices in one category is descriptive data, not an irregularity. It includes no names of people or suppliers and feeds no risk score. Agency and category names are shown as the Official Gazette publishes them.
+
+[Open the information graph ↗](https://comprar.ecosistematransparencia.com.ar/red?lang=en)
+
 ## 5. Navigation
 
 - **Dashboard:** summary of the latest report.
@@ -109,6 +117,7 @@ The graph shows where the site gets its data, which processes transform it, wher
 - **Documentación (Documentation):** system description and downloads.
 - **Manual:** this document.
 - **Estado (Status):** system health and missing days (Section 13).
+- **Red organismo ↔ rubro (Agency ↔ category network):** information graph, at `/red` (Section 4.7).
 - **API:** interactive documentation (Swagger) at `/docs`.
 
 ## 6. Dashboard

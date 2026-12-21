@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red organismo ↔ rubro · Monitor de Licitaciones</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;--borde:#30363d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+header{background:var(--bg2);border-bottom:1px solid var(--borde);padding:.7rem 16px;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+header h1{font-size:1.05rem;font-weight:600;flex:1;min-width:220px}
+header a,header button{color:var(--text2);background:transparent;border:1px solid var(--borde);border-radius:14px;padding:.25rem .7rem;font-size:.8rem;text-decoration:none;cursor:pointer;font-family:inherit}
+header button.activo{background:var(--bg3);color:var(--text)}
+.intro,.kpis,.leyenda,.cuerpo,.nota{max-width:1200px;margin-left:auto;margin-right:auto;padding:0 16px}
+.intro{margin-top:1rem;font-size:.86rem;color:var(--text2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:.8rem}
+.kpi{background:var(--bg2);border:1px solid var(--borde);border-radius:10px;padding:.6rem .8rem}
+.kpi b{display:block;font-size:1.35rem;font-weight:600}
+.kpi span{font-size:.75rem;color:var(--text2)}
+.leyenda{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.7rem;font-size:.76rem;color:var(--text2)}
+.leyenda i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:.35rem;vertical-align:-1px}
+.leyenda i.cuad{border-radius:2px}
+.cuerpo{display:grid;grid-template-columns:1fr 300px;gap:1rem;margin-top:.8rem}
+#red{height:680px;background:var(--bg2);border:1px solid var(--borde);border-radius:12px}
+.panel{background:var(--bg2);border:1px solid var(--borde);border-radius:12px;padding:1rem;font-size:.83rem;margin-bottom:1rem;color:var(--text2)}
+.panel h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.5rem;font-weight:600}
+.panel h3{font-size:1rem;color:var(--text);font-weight:600;margin-bottom:.3rem}
+.panel b{color:var(--text);font-weight:600}
+.panel ul{list-style:none}
+.panel li{padding:.3rem 0;border-bottom:1px solid var(--bg3);cursor:pointer}
+.panel li:last-child{border-bottom:none}
+.panel li:hover{color:var(--text)}
+.nota{margin-top:.8rem;margin-bottom:1.5rem;font-size:.75rem;color:var(--text3)}
+.error{padding:1.5rem;color:#f85149}
+@media (max-width:820px){.cuerpo{grid-template-columns:1fr}#red{height:540px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="t-titulo"></h1>
+  <a id="t-volver" href="/"></a>
+  <a id="t-manual" href="/manual"></a>
+  <button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button>
+</header>
+<p class="intro" id="t-intro"></p>
+<div class="kpis" id="kpis"></div>
+<div class="leyenda" id="leyenda"></div>
+<div class="cuerpo">
+  <div id="red"></div>
+  <div>
+    <div class="panel"><h2 id="t-detalle"></h2><div id="detalle"></div></div>
+    <div class="panel"><h2 id="t-top"></h2><ul id="top"></ul></div>
+  </div>
+</div>
+<p class="nota" id="t-nota"></p>
+
+<script>
+let LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'es') return q;
+  try { return localStorage.getItem('comprar_lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; }
+})();
+const TX = {
+  es: {
+    titulo: 'Red organismo ↔ rubro · Monitor de Licitaciones', volver: '← Volver al inicio', manual: '📖 Manual',
+    intro: 'Cada círculo es un organismo que publicó avisos de licitación en el Boletín Oficial; cuanto más grande, más avisos. Cada cuadrado es un rubro de esos avisos, con el color de su familia. Una línea une un organismo con un rubro cuando publicó al menos dos avisos de ese rubro, y es más gruesa cuantos más tiene. Cuenta avisos publicados, no montos ni contratos adjudicados.',
+    avisos: 'Avisos', organismos: 'Organismos', enDibujo: 'En el dibujo', rubros: 'Rubros', periodo: 'Período',
+    lmuchos: 'Organismo con 75 % o más de sus avisos en un rubro', lvarios: 'Organismo con avisos repartidos',
+    detalle: 'Detalle', top: 'Organismos con más avisos',
+    ayuda: 'Hacé clic en un organismo para ver sus rubros, o en un rubro para ver qué organismos lo publican.',
+    principal: 'Rubro principal', repartido: 'de sus avisos', nrubros: 'Rubros distintos', familia: 'Familia',
+    avxrubro: 'Avisos por rubro', avxorg: 'Avisos por organismo', av: 'avisos', norg: 'Organismos',
+    nota: 'Fuente: Boletín Oficial de la República Argentina, sección tercera, avisos de licitación guardados en los reportes diarios. Se descartaron los dictámenes de evaluación y las ventas del Estado, que no son compras. Solo se dibujan los organismos con ' + '{min}' + ' avisos o más; el resto está en el conteo total. Un aviso indica que el organismo salió a comprar algo de ese rubro: no mide cuánto gastó ni si hubo competencia, y concentrarse en un rubro no es una irregularidad. La red no incluye nombres de personas ni de proveedores.',
+    error: 'No se pudo armar la red: ', cargando: 'Armando la red, puede tardar unos segundos…',
+  },
+  en: {
+    titulo: 'Agency ↔ category network · Tender Monitor', volver: '← Back to home', manual: '📖 Manual',
+    intro: 'Each circle is an agency that published tender notices in the Official Gazette; the larger it is, the more notices. Each square is a category of those notices, coloured by its family. A line joins an agency to a category when it published at least two notices in that category, and it is thicker the more it has. It counts published notices, not amounts or awarded contracts.',
+    avisos: 'Notices', organismos: 'Agencies', enDibujo: 'In the drawing', rubros: 'Categories', periodo: 'Period',
+    lmuchos: 'Agency with 75% or more of its notices in one category', lvarios: 'Agency with notices spread across categories',
+    detalle: 'Detail', top: 'Agencies with most notices',
+    ayuda: 'Click an agency to see its categories, or a category to see which agencies publish it.',
+    principal: 'Main category', repartido: 'of its notices', nrubros: 'Distinct categories', familia: 'Family',
+    avxrubro: 'Notices by category', avxorg: 'Notices by agency', av: 'notices', norg: 'Agencies',
+    nota: 'Source: Official Gazette of Argentina, third section, tender notices kept in the daily reports. Evaluation opinions and state sales were dropped because they are not purchases. Only agencies with {min} or more notices are drawn; the rest are in the totals. A notice shows that the agency went out to buy something in that category: it does not measure how much it spent or whether there was competition, and focusing on one category is not an irregularity. The network does not include names of people or suppliers. Agency and category names are shown in Spanish, as published.',
+    error: 'The network could not be built: ', cargando: 'Building the network, this may take a few seconds…',
+  },
+};
+const t = k => TX[LANG][k];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const num = v => Number(v).toLocaleString(LANG === 'en' ? 'en-US' : 'es-AR');
+const pct = v => Number(v).toLocaleString(LANG === 'en' ? 'en-US' : 'es-AR', {maximumFractionDigits: 1}) + (LANG === 'en' ? '%' : ' %');
+const COLOR = {SUMINISTROS: '#58a6ff', SERVICIOS: '#3fb950', OBRAS: '#e3a008', LOCACIONES: '#bc8cff', VARIOS: '#9da7b3'};
+const colorFam = f => COLOR[f] || '#9da7b3';
+let DATOS = null, RED = null, POR_ID = {};
+
+function textos() {
+  document.documentElement.lang = LANG;
+  for (const k of ['titulo', 'volver', 'manual', 'intro', 'detalle', 'top']) document.getElementById('t-' + k).textContent = t(k);
+  document.title = t('titulo');
+  document.getElementById('t-manual').href = LANG === 'en' ? '/manual' : '/manual';
+  document.getElementById('t-nota').textContent = t('nota').replace('{min}', DATOS ? DATOS.resumen.min_avisos_organismo : '');
+  document.querySelectorAll('header button').forEach(b => b.classList.toggle('activo', b.dataset.lang === LANG));
+}
+document.querySelectorAll('header button').forEach(b => b.addEventListener('click', () => {
+  LANG = b.dataset.lang;
+  try { localStorage.setItem('comprar_lang', LANG); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u);
+  textos(); if (DATOS) pintar();
+}));
+
+async function cargar() {
+  document.getElementById('red').innerHTML = `<div class="error" style="color:#9da7b3">${esc(t('cargando'))}</div>`;
+  try {
+    const r = await fetch('/api/red-rubros');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+    DATOS = d; textos(); pintar();
+  } catch (e) {
+    document.getElementById('red').innerHTML = `<div class="error">${esc(t('error') + e.message)}</div>`;
+  }
+}
+
+function pintar() {
+  const r = DATOS.resumen;
+  document.getElementById('kpis').innerHTML = [[num(r.avisos), t('avisos')], [num(r.organismos), t('organismos')],
+    [num(r.organismos_en_el_dibujo), t('organismos') + ' · ' + t('enDibujo')], [num(r.rubros), t('rubros')],
+    [`${r.desde} → ${r.hasta}`, t('periodo')]].map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
+  document.getElementById('leyenda').innerHTML =
+    Object.entries(COLOR).map(([f, c]) => `<span><i class="cuad" style="background:${c}"></i>${f}</span>`).join('') +
+    `<span><i style="background:#f0883e"></i>${t('lmuchos')}</span><span><i style="background:#6e7681"></i>${t('lvarios')}</span>`;
+  POR_ID = {};
+  DATOS.nodos.forEach(n => { POR_ID[n.id] = n; });
+  const nodos = DATOS.nodos.map(n => n.tipo === 'organismo'
+    ? {id: n.id, label: n.label.length > 46 ? n.label.slice(0, 44) + '…' : n.label, shape: 'dot', size: 6 + Math.sqrt(n.avisos) * 1.1,
+       color: {background: n.pct_rubro_principal >= 75 ? '#f0883e' : '#6e7681', border: '#30363d'}, font: {size: 11, color: '#e6edf3'},
+       title: `${n.label}: ${num(n.avisos)} ${t('av')}`}
+    : {id: n.id, label: n.label.split(' - ').slice(1).join(' - ') || n.label, shape: 'square', size: 9 + Math.sqrt(n.avisos) * 0.7,
+       color: {background: colorFam(n.familia), border: '#161b22'}, font: {size: 12, color: colorFam(n.familia), strokeWidth: 3, strokeColor: '#161b22'},
+       title: `${n.label}: ${num(n.avisos)} ${t('av')}`});
+  const aristas = DATOS.aristas.map(a => ({from: a.from, to: a.to, width: 0.6 + Math.sqrt(a.avisos) / 3, color: {color: '#58a6ff', opacity: .3}, title: `${a.avisos} ${t('av')}`}));
+  if (RED) RED.destroy();
+  RED = new vis.Network(document.getElementById('red'), {nodes: new vis.DataSet(nodos), edges: new vis.DataSet(aristas)}, {
+    physics: {solver: 'forceAtlas2Based', forceAtlas2Based: {gravitationalConstant: -90, springLength: 130}, stabilization: {iterations: 500}},
+    interaction: {hover: true}, edges: {smooth: false}});
+  RED.once('stabilizationIterationsDone', () => { RED.setOptions({physics: false}); RED.fit(); });
+  RED.on('click', e => { if (e.nodes.length) detalle(e.nodes[0]); });
+
+  const top = DATOS.nodos.filter(n => n.tipo === 'organismo').sort((x, y) => y.avisos - x.avisos).slice(0, 10);
+  const ul = document.getElementById('top');
+  ul.innerHTML = top.map(n => `<li data-id="${esc(n.id)}">${esc(n.label)} · <b>${num(n.avisos)}</b></li>`).join('');
+  enlazar(ul);
+  document.getElementById('detalle').textContent = t('ayuda');
+}
+
+function enlazar(el) {
+  el.querySelectorAll('li[data-id]').forEach(li => li.addEventListener('click', () => {
+    RED.selectNodes([li.dataset.id]); RED.focus(li.dataset.id, {scale: 1.1, animation: true}); detalle(li.dataset.id);
+  }));
+}
+
+function detalle(id) {
+  const n = POR_ID[id]; if (!n) return;
+  const el = document.getElementById('detalle');
+  if (n.tipo === 'organismo') {
+    const filas = DATOS.aristas.filter(a => a.from === id).sort((x, y) => y.avisos - x.avisos)
+      .map(a => `<li data-id="${esc(a.to)}">${esc(POR_ID[a.to].label)}: <b>${a.avisos}</b></li>`).join('');
+    el.innerHTML = `<h3>${esc(n.label)}</h3>${t('avisos')}: <b>${num(n.avisos)}</b><br>${t('nrubros')}: <b>${n.rubros}</b><br>
+      ${t('principal')}: <b>${esc(n.rubro_principal)}</b> (${pct(n.pct_rubro_principal)} ${t('repartido')})
+      <h2 style="margin-top:.8rem">${t('avxrubro')}</h2><ul>${filas}</ul>`;
+  } else {
+    const filas = DATOS.aristas.filter(a => a.to === id).sort((x, y) => y.avisos - x.avisos)
+      .map(a => `<li data-id="${esc(a.from)}">${esc(POR_ID[a.from].label)}: <b>${a.avisos}</b></li>`).join('');
+    el.innerHTML = `<h3 style="color:${colorFam(n.familia)}">${esc(n.label)}</h3>${t('familia')}: <b>${esc(n.familia)}</b><br>
+      ${t('avisos')}: <b>${num(n.avisos)}</b><br>${t('norg')}: <b>${n.organismos}</b>
+      <h2 style="margin-top:.8rem">${t('avxorg')}</h2><ul>${filas}</ul>`;
+  }
+  enlazar(el);
+}
+
+textos(); cargar();
+</script>
+</body>
+</html>

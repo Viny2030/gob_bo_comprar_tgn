@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 from pydantic import BaseModel
+import asyncio
 import os
 import re
 import json
@@ -18,6 +19,7 @@ import httpx
 import asyncpg
 
 from extensiones.cobro_tgn import normalizar_df, normalizar_fila
+from extensiones import red_rubros
 from extensiones.zona_horaria import hoy_ar_str  # el servidor corre en UTC: "hoy" es el de Argentina
 
 # ── PostgreSQL ───────────────────────────────────────────────────────────────
@@ -45,10 +47,18 @@ async def lifespan(app: FastAPI):
     else:
         logger.warning("⚠️  DATABASE_URL no configurada – estadísticas desactivadas")
 
+    asyncio.create_task(_precalentar_red())  # el primer pedido de /red tardaba ~14 s: se arma al arrancar
+
     yield
 
     if db_pool:
         await db_pool.close()
+
+async def _precalentar_red():
+    try:
+        await api_red_rubros()
+    except Exception as e:  # sin reportes todavía, o dañados: se arma en el primer pedido
+        logger.warning(f"Red organismo-rubro sin precalentar: {e}")
 
 # ── App ──────────────────────────────────────────────────────────────────────
 app = FastAPI(
@@ -69,6 +79,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 templates = Jinja2Templates(directory="templates")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 _df_cache = None
+_red_cache = None  # (firma de los reportes, red): se rehace cuando aparece un reporte nuevo
 _df_cache_archivo = None  # reporte del que salió el cache: si aparece uno más nuevo, se descarta
 
 # ── MEACI URL (Monitor Internacional) ───────────────────────────────────────
@@ -373,6 +384,23 @@ async def documentacion(request: Request):
 async def licitaciones(request: Request):
     ga_id = os.getenv("GA_MEASUREMENT_ID", "")
     return templates.TemplateResponse(request, "licitaciones.html", {"ga_id": ga_id})
+
+@app.get("/api/red-rubros")
+async def api_red_rubros():
+    """Grafo de información: organismo <-> rubro de los avisos de licitación del BORA (solo cifras)."""
+    from fastapi.concurrency import run_in_threadpool
+    global _red_cache
+    f = red_rubros.firma(DATA_DIR)
+    if _red_cache is None or _red_cache[0] != f:
+        _red_cache = (f, await run_in_threadpool(red_rubros.generar, DATA_DIR))
+    if not _red_cache[1]["nodos"]:
+        raise HTTPException(status_code=404, detail="Todavía no hay avisos de licitación guardados.")
+    return _red_cache[1]
+
+@app.get("/red", response_class=HTMLResponse)
+async def pagina_red():
+    with open(os.path.join("templates", "red_rubros.html"), encoding="utf-8") as f:
+        return HTMLResponse(f.read())
 
 @app.get("/manual", response_class=HTMLResponse)
 async def manual(request: Request):

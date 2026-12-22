@@ -256,6 +256,15 @@ This site is part of the **Transparency Ecosystem**: eleven monitors that query 
 
 Every connection in detail, and how figures are cross-checked between sites: [mapa.ecosistematransparencia.com.ar/en/manual#conexiones](https://mapa.ecosistematransparencia.com.ar/en/manual#conexiones)
 
+### 🌐 Link with the OECD indicators
+
+The [Argentina and the OECD](https://mapa.ecosistematransparencia.com.ar/ocde?lang=en) page compares Argentina's OECD Public Integrity Indicators with the average of the OECD member countries. This site provides evidence on:
+
+- **Integrity risk management in practice** (principle 10 · partial link). External red flags on procurement. Not the government's internal control.
+- **Proactive disclosure of datasets** (principle 13 · partial link). They use the data the State publishes and show which are missing or late.
+
+The match is the Mapa's own judgement, not the OECD's. The site provides evidence on practice and does not change the score.
+
 ## 18. Downloads
 
 - Manual in Spanish and English (.docx), from this page.

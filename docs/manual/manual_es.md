@@ -256,6 +256,15 @@ Este sitio es parte del **Ecosistema de Transparencia**: once monitores que se c
 
 Detalle de todas las conexiones y de cómo se verifican las cifras entre sitios: [mapa.ecosistematransparencia.com.ar/manual#conexiones](https://mapa.ecosistematransparencia.com.ar/manual#conexiones)
 
+### 🌐 Relación con los indicadores de la OCDE
+
+La página [Argentina ante la OCDE](https://mapa.ecosistematransparencia.com.ar/ocde) compara los Indicadores de Integridad Pública de la OCDE de Argentina con la media de sus países miembros. Este sitio aporta evidencia sobre:
+
+- **Gestión de riesgos de integridad en la práctica** (principio 10 · relación parcial). Señales de alerta externas sobre contrataciones. No es el control interno del Estado.
+- **Publicación proactiva de datos** (principio 13 · relación parcial). Usan los datos que el Estado publica y muestran cuáles faltan o se atrasan.
+
+La correspondencia es un criterio del Mapa, no de la OCDE. El sitio aporta evidencia de la práctica y no cambia el puntaje.
+
 ## 18. Descargas
 
 - Manual en español y en inglés (.docx), desde esta página.

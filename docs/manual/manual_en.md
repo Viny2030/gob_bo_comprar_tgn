@@ -120,6 +120,8 @@ It counts **published notices**, not amounts or awarded contracts: a notice show
 - **Red organismo ↔ rubro (Agency ↔ category network):** information graph, at `/red` (Section 4.7).
 - **API:** interactive documentation (Swagger) at `/docs`.
 
+The **ES / EN** buttons in the header switch the screen language, and a link with `?lang=en` opens the site in English. Agency, supplier and process names stay as they come from the source.
+
 ## 6. Dashboard
 
 Shows the latest available report.

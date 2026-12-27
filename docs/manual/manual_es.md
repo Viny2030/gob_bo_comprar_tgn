@@ -120,6 +120,8 @@ Cuenta **avisos publicados**, no montos ni contratos adjudicados: un aviso dice 
 - **Red organismo ↔ rubro:** grafo de información, en `/red` (Sección 4.7).
 - **API:** documentación interactiva (Swagger) en `/docs`.
 
+Los botones **ES / EN** del encabezado cambian el idioma de la pantalla y el enlace con `?lang=en` abre el sitio en inglés. Los nombres de organismos, proveedores y procesos quedan como vienen de la fuente.
+
 ## 6. Dashboard
 
 Muestra el último reporte disponible.

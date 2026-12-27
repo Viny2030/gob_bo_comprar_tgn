@@ -238,7 +238,7 @@ Documentación interactiva en `/docs`.
 
 ## 17. 🕸️ Relación con los otros sitios del ecosistema
 
-Este sitio es parte del **Ecosistema de Transparencia**: once monitores que se consultan entre sí. Abajo, con qué sitios intercambia datos ("usa →" = toma datos de ese sitio; "← lo usa" = ese sitio toma datos de este) y de qué fuentes oficiales se alimenta. El grafo es interactivo: hacé clic en cualquier sitio para ver su ficha.
+Este sitio es parte del **Ecosistema de Transparencia**: doce monitores que se consultan entre sí. Abajo, con qué sitios intercambia datos ("usa →" = toma datos de ese sitio; "← lo usa" = ese sitio toma datos de este) y de qué fuentes oficiales se alimenta. El grafo es interactivo: hacé clic en cualquier sitio para ver su ficha.
 
 [Abrir el grafo completo ↗](https://mapa.ecosistematransparencia.com.ar/grafo?nodo=comprar)
 
@@ -246,6 +246,7 @@ Este sitio es parte del **Ecosistema de Transparencia**: once monitores que se c
 
 - **usa → Contratos**: Mismas adjudicaciones del BORA; la validación cruzada diaria comprueba que coincidan día por día y en monto.
 - **usa → MEACI**: Cruza CUIT de proveedores contra las sancionadas de MEACI y controla que MEACI esté disponible.
+- **← lo usa Integridad**: Toma sus licitaciones y pagos TGN para el indicador de ejecución.
 - **← lo usa Mapa**: Enlace y estado en vivo. La validación cruzada diaria (lun–vie 13:00) compara Comprar y Contratos día por día y peso por peso.
 
 **Fuentes oficiales**

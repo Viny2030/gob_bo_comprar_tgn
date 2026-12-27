@@ -238,7 +238,7 @@ Interactive documentation at `/docs`.
 
 ## 17. 🕸️ How this site connects to the rest of the ecosystem
 
-This site is part of the **Transparency Ecosystem**: eleven monitors that query each other. Below, which sites it exchanges data with ("uses →" = takes data from that site; "← used by" = that site takes data from this one) and which official sources feed it. The graph is interactive: click any site to see its profile.
+This site is part of the **Transparency Ecosystem**: twelve monitors that query each other. Below, which sites it exchanges data with ("uses →" = takes data from that site; "← used by" = that site takes data from this one) and which official sources feed it. The graph is interactive: click any site to see its profile.
 
 [Open the full graph ↗](https://mapa.ecosistematransparencia.com.ar/grafo?nodo=comprar&lang=en)
 
@@ -246,6 +246,7 @@ This site is part of the **Transparency Ecosystem**: eleven monitors that query 
 
 - **uses → Contratos**: Same BORA awards; the daily cross-validation checks they match day by day and in amount.
 - **uses → MEACI**: Checks supplier CUITs against MEACI's sanctioned list and that MEACI is reachable.
+- **← used by Integridad**: Pulls its tenders and Treasury payments for its execution indicator.
 - **← used by Mapa**: Link and live status. The daily cross-validation (Mon–Fri 13:00) compares Comprar and Contratos day by day, to the peso.
 
 **Official sources**

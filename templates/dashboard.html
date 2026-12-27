@@ -375,7 +375,8 @@
                     labels: Object.keys(riesgoData),
                     datasets: [{
                         data: Object.values(riesgoData),
-                        backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6'],
+                        // El color sale del nivel, no del orden en que llegan los datos
+                        backgroundColor: Object.keys(riesgoData).map(n => ({ Alto: '#ef4444', Medio: '#f59e0b', Bajo: '#3b82f6' })[n] || '#94a3b8'),
                         borderWidth: 2,
                         borderColor: '#131d35',
                     }]

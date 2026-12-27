@@ -241,6 +241,12 @@ def guardar_excels_con_fecha(df_cruce, df_adj, df_licit, df_comprar, df_tgn, fec
     return archivo1, archivo2
 
 # ── Páginas ──────────────────────────────────────────────────────────────────
+def _aviso_bora(link) -> str:
+    """Identificador del aviso del Boletín Oficial cuando no hay proceso de COMPR.AR."""
+    m = re.search(r"/detalleAviso/\w+/([0-9A-Za-z]+)", str(link or ""))
+    return f"Aviso BORA {m.group(1)}" if m else "—"
+
+
 @app.get("/", response_class=HTMLResponse)
 async def dashboard(request: Request):
     archivos = buscar_todos_los_xlsx(DATA_DIR)
@@ -345,7 +351,7 @@ async def dashboard(request: Request):
             # fillna(""): las celdas vacías del Excel llegaban como NaN y la tabla mostraba "nan"
             for _, row in df.head(50).fillna("").iterrows():
                 tabla.append({
-                    "nro_proceso":                row.get("nro_proceso_comprar") or row.get("aviso_id") or "n/a",
+                    "nro_proceso":                row.get("nro_proceso_comprar") or row.get("aviso_id") or _aviso_bora(row.get("link_bora")),
                     "detalle":                    row.get("organismo_contratante") or row.get("beneficiario_tgn") or "n/a",
                     "tipo_decision":              row.get("tipo_proceso_bora") or row.get("alerta") or "n/a",
                     "indice_fenomeno_corruptivo":  row.get("indice_riesgo_licit") or row.get("score_riesgo_licit") or 0,
@@ -504,6 +510,15 @@ async def datos_licitaciones(fecha: str = None):
     tgn_data     = leer_hoja(reporte, ["💰 TGN"])                                if os.path.exists(reporte) else []
     if not comprar_data and os.path.exists(flujo):
         comprar_data = leer_hoja(flujo, ["⏳ Licitaciones Abiertas"])
+    # Hay días sin bajada de Comprar.gob.ar: en la vista actual se muestra la
+    # última que hubo, con su fecha, en vez de una tabla vacía.
+    comprar_fecha = fecha_str if comprar_data else None
+    if not comprar_data and not fecha:
+        for anterior in buscar_todos_los_xlsx(DATA_DIR)[1:15]:
+            comprar_data = leer_hoja(anterior, ["🛒 Comprar"])
+            if comprar_data:
+                comprar_fecha = os.path.basename(anterior).replace("reporte_", "").replace(".xlsx", "")
+                break
     if not bora_adj and os.path.exists(flujo):
         bora_adj = leer_hoja(flujo, ["✅ Adjudicados con CUIT"])
 
@@ -527,6 +542,7 @@ async def datos_licitaciones(fecha: str = None):
         "bora_adjudicaciones": bora_adj, "comprar": comprar_data, "tgn": tgn_data,
         "sin_datos": False,
         "meaci_alertas": meaci_alertas,
+        "comprar_fecha": comprar_fecha,
         "totales": {
             "flujo": len(flujo_data), "licit": len(bora_licit),
             "adj": len(bora_adj), "comprar": len(comprar_data), "tgn": len(tgn_data),

@@ -359,6 +359,7 @@
         </div>
         <div class="tab-content" id="comprar-licit">
             <div class="tabla-scroll"><table>
+                <caption id="comprar-fecha" style="caption-side:top;text-align:left;padding:.6rem 1rem;font-size:.75rem;color:var(--text-muted)"></caption>
                 <thead><tr><th>Nro Proceso</th><th>Nombre</th><th>Tipo</th><th>Apertura</th><th>Estado</th><th>Unidad Ejecutora</th><th>Link</th></tr></thead>
                 <tbody id="tbl-comprar"><tr><td colspan="7" class="empty">Cargando...</td></tr></tbody>
             </table></div>
@@ -733,6 +734,11 @@ async function cargarDatosIniciales(fecha = null) {
             DATA.bora_licitaciones   = data.bora_licitaciones   || [];
             DATA.bora_adjudicaciones = data.bora_adjudicaciones || [];
             DATA.comprar             = data.comprar             || [];
+            const dmy = f => f.split('-').reverse().join('/');
+            document.getElementById('comprar-fecha').textContent =
+                data.comprar_fecha && data.comprar_fecha !== data.fecha
+                    ? `El ${dmy(data.fecha)} no hubo bajada de Comprar.gob.ar: se muestran los procesos del ${dmy(data.comprar_fecha)}.`
+                    : '';
             DATA.meaci_alertas       = data.meaci_alertas       || {};
 
             if (data.fecha) {

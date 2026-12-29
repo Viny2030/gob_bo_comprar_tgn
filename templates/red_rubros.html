@@ -134,18 +134,18 @@ function pintar() {
   POR_ID = {};
   DATOS.nodos.forEach(n => { POR_ID[n.id] = n; });
   const nodos = DATOS.nodos.map(n => n.tipo === 'organismo'
-    ? {id: n.id, label: n.label.length > 46 ? n.label.slice(0, 44) + '…' : n.label, shape: 'dot', size: 6 + Math.sqrt(n.avisos) * 1.1,
-       color: {background: n.pct_rubro_principal >= 75 ? '#f0883e' : '#6e7681', border: '#30363d'}, font: {size: 11, color: '#e6edf3'},
+    ? {id: n.id, label: partir(abreviar(n.label)), shape: 'dot', size: 4 + Math.sqrt(n.avisos) * 0.6,
+       color: {background: n.pct_rubro_principal >= 75 ? '#f0883e' : '#6e7681', border: '#30363d'}, font: {size: 10, color: '#e6edf3'},
        title: `${n.label}: ${num(n.avisos)} ${t('av')}`}
-    : {id: n.id, label: n.label.split(' - ').slice(1).join(' - ') || n.label, shape: 'square', size: 9 + Math.sqrt(n.avisos) * 0.7,
-       color: {background: colorFam(n.familia), border: '#161b22'}, font: {size: 12, color: colorFam(n.familia), strokeWidth: 3, strokeColor: '#161b22'},
+    : {id: n.id, label: partir(n.label.split(' - ').slice(1).join(' - ') || n.label), shape: 'square', size: 6 + Math.sqrt(n.avisos) * 0.4,
+       color: {background: colorFam(n.familia), border: '#161b22'}, font: {size: 11, color: colorFam(n.familia), strokeWidth: 3, strokeColor: '#161b22'},
        title: `${n.label}: ${num(n.avisos)} ${t('av')}`});
-  const aristas = DATOS.aristas.map(a => ({from: a.from, to: a.to, width: 0.6 + Math.sqrt(a.avisos) / 3, color: {color: '#58a6ff', opacity: .3}, title: `${a.avisos} ${t('av')}`}));
+  const aristas = DATOS.aristas.map(a => ({from: a.from, to: a.to, width: 0.6 + Math.sqrt(a.avisos) / 3, color: {color: '#58a6ff', opacity: .16}, title: `${a.avisos} ${t('av')}`}));
   if (RED) RED.destroy();
   RED = new vis.Network(document.getElementById('red'), {nodes: new vis.DataSet(nodos), edges: new vis.DataSet(aristas)}, {
     physics: {solver: 'forceAtlas2Based', forceAtlas2Based: {gravitationalConstant: -90, springLength: 130}, stabilization: {iterations: 500}},
     interaction: {hover: true}, edges: {smooth: false}});
-  RED.once('stabilizationIterationsDone', () => { RED.setOptions({physics: false}); RED.fit(); });
+  RED.once('stabilizationIterationsDone', () => { RED.setOptions({physics: false}); acomodarRotulos(RED, document.getElementById('red')); });
   RED.on('click', e => { if (e.nodes.length) detalle(e.nodes[0]); });
 
   const top = DATOS.nodos.filter(n => n.tipo === 'organismo').sort((x, y) => y.avisos - x.avisos).slice(0, 10);
@@ -181,6 +181,66 @@ function detalle(id) {
 }
 
 textos(); cargar();
+
+// Con todo el grafo a la vista la letra quedaba tan chica que no se dibujaba. Se trabaja a escala 1
+// y se separan los nodos hasta que ningún nombre pise a otro; el recuadro crece si hace falta.
+function acomodarRotulos(red, cont) {
+  const datos = red.body.data.nodes, pos = red.getPositions();
+  const lapiz = document.createElement('canvas').getContext('2d');
+  const cajas = datos.get().map(n => {
+    const px = (n.font && n.font.size) || 11, lineas = String(n.label).split('\n');
+    lapiz.font = `${px}px arial`;
+    const texto = lineas.length * (px + 2), punto = 2 * (n.size || 9);
+    return {id: n.id, x: pos[n.id].x, y: pos[n.id].y, baja: texto / 2,
+            w: Math.max(punto, ...lineas.map(l => lapiz.measureText(l).width)) + 6, h: punto + texto + 4};
+  });
+  const ancho = cont.clientWidth;
+  const area = cajas.reduce((s, c) => s + c.w * c.h, 0);
+  const alto = Math.round(Math.min(Math.max(cont.clientHeight, area * 2.1 / ancho), 4400));
+  cont.style.height = alto + 'px';
+  red.setSize('100%', alto + 'px');
+  for (const [eje, lado, m] of [['x', ancho, 'w'], ['y', alto, 'h']]) {
+    const min = Math.min(...cajas.map(c => c[eje])), max = Math.max(...cajas.map(c => c[eje]));
+    const margen = Math.max(...cajas.map(c => c[m])) / 2 + 4;
+    cajas.forEach(c => { c[eje] = margen + (c[eje] - min) / ((max - min) || 1) * (lado - 2 * margen) - lado / 2; });
+  }
+  cajas.forEach(c => { c.y += c.baja; });
+  const dentro = (v, lado, t) => Math.max(t / 2 - lado / 2, Math.min(lado / 2 - t / 2, v));
+  for (let vuelta = 0; vuelta < 800; vuelta++) {
+    let choques = 0;
+    for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
+      const a = cajas[i], b = cajas[j];
+      const sx = (a.w + b.w) / 2 - Math.abs(a.x - b.x), sy = (a.h + b.h) / 2 - Math.abs(a.y - b.y);
+      if (sx <= 0 || sy <= 0) continue;
+      choques++;
+      if (sx / (a.w + b.w) < sy / (a.h + b.h)) { const d = (a.x < b.x ? -1 : 1) * (sx / 2 + .5); a.x += d; b.x -= d; }
+      else { const d = (a.y < b.y ? -1 : 1) * (sy / 2 + .5); a.y += d; b.y -= d; }
+    }
+    cajas.forEach(c => { c.x = dentro(c.x, ancho, c.w); c.y = dentro(c.y, alto, c.h); });
+    if (!choques) break;
+  }
+  cajas.forEach(c => red.moveNode(c.id, c.x, c.y - c.baja));
+  red.moveTo({position: {x: 0, y: 0}, scale: 1});
+  // Más alto que la pantalla: el dedo y la rueda tienen que seguir moviendo la página.
+  if (alto > window.innerHeight * .8) {
+    red.setOptions({interaction: {dragView: false, zoomView: false}});
+    cont.querySelectorAll('canvas, .vis-network').forEach(e => { e.style.touchAction = 'pan-y'; });
+  }
+}
+
+function partir(texto, ancho = 22, maximo = 2) {
+  const lineas = [''];
+  for (const p of String(texto).split(' ')) {
+    const l = lineas[lineas.length - 1];
+    if (l && (l + ' ' + p).length > ancho) lineas.push(p); else lineas[lineas.length - 1] = l ? l + ' ' + p : p;
+  }
+  return lineas.length > maximo ? lineas.slice(0, maximo).join('\n') + '…' : lineas.join('\n');
+}
+
+function abreviar(nombre) {
+  return nombre.replace(/^AGENCIA DE RECAUDACIÓN Y CONTROL ADUANERO( - )?/, 'ARCA ')
+    .replace(/^UNIVERSIDAD (NACIONAL )?/, (_, n) => n ? 'UNIV. NAC. ' : 'UNIV. ');
+}
 </script>
 </body>
 </html>

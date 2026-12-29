@@ -59,7 +59,7 @@ Los cruces con Comprar y TGN se hacen por coincidencia de palabras en el nombre 
 
 ### 4.1 Generación del reporte diario
 
-Corre solo en un equipo con conexión de Argentina, registrado en GitHub como ejecutor ("runner") del proyecto. Se programa de lunes a viernes a las 08:30 y a las 12:30 (hora de Argentina); la corrida de las 12:30 es un reintento y no hace nada si el reporte ya está. Si el equipo está apagado, la corrida queda en espera hasta 24 horas y se ejecuta apenas se enciende.
+Corre solo en un equipo con conexión de Argentina, registrado en GitHub como ejecutor ("runner") del proyecto. Se programa de lunes a viernes a las 00:30, 02:30, 08:30 y 12:30 (hora de Argentina); las corridas posteriores a la primera son reintentos y no hacen nada si el reporte ya está. Si el equipo está apagado, la corrida queda en espera hasta 24 horas y se ejecuta apenas se enciende.
 
 En cada corrida:
 

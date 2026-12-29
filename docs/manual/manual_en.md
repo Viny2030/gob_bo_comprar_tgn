@@ -59,7 +59,7 @@ Cross-references with Comprar and TGN are made by matching words in the agency n
 
 ### 4.1 Daily report generation
 
-It runs on its own on a computer with an Argentine connection, registered in GitHub as the project's runner. It is scheduled Monday to Friday at 08:30 and 12:30 (Argentina time); the 12:30 run is a retry and does nothing if the report is already there. If the computer is off, the run waits for up to 24 hours and starts as soon as it is turned on.
+It runs on its own on a computer with an Argentine connection, registered in GitHub as the project's runner. It is scheduled Monday to Friday at 00:30, 02:30, 08:30 and 12:30 (Argentina time); runs after the first are retries and do nothing if the report is already there. If the computer is off, the run waits for up to 24 hours and starts as soon as it is turned on.
 
 On each run it:
 

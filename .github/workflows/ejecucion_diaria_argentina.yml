@@ -11,8 +11,16 @@ name: Monitor Diario desde Argentina (runner propio)
 # corridas quedan en cola y GitHub las cancela a las 24 h. Ver
 # REFORMAS_2026-10-30.md, "Que siga actualizando solo".
 
+# Horarios: desde diciembre de 2026 GitHub lanza las corridas programadas con
+# varias horas de atraso, a veces cuando la PC ya se apagó. Las dos primeras están
+# puestas de madrugada para que, con ese atraso, caigan a la mañana. Si alguna
+# sale puntual y el BORA todavía no publicó el día, no guarda nada y la
+# siguiente lo completa.
+
 on:
   schedule:
+    - cron: '30 3 * * 1-5'   # 00:30 Argentina (adelantada por el atraso de GitHub)
+    - cron: '30 5 * * 1-5'   # 02:30 Argentina (adelantada por el atraso de GitHub)
     - cron: '30 11 * * 1-5'  # 08:30 Argentina
     - cron: '30 15 * * 1-5'  # 12:30 Argentina: reintento (si ya está el reporte, no hace nada)
   workflow_dispatch:
